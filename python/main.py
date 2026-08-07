@@ -1,4 +1,9 @@
 from fastapi import FastAPI, HTTPException, Query, Depends, status
+from fastapi.openapi.docs import (
+    get_swagger_ui_html,
+    get_swagger_ui_oauth2_redirect_html,
+)
+from fastapi.responses import HTMLResponse
 from fastapi.security import APIKeyHeader
 from datetime import datetime
 from pydantic import BaseModel
@@ -9,8 +14,36 @@ import os
 from chamaia_consultaPaciente import router as pessoa_fisica_router
 from db import get_connection
 
-app = FastAPI(title="API Consulta OS IRIS")
+app = FastAPI(title="API Consulta OS IRIS", docs_url=None)
 app.include_router(pessoa_fisica_router)
+
+
+@app.get("/docs", include_in_schema=False)
+def custom_swagger_ui_html():
+    response = get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} - Swagger UI",
+        oauth2_redirect_url=app.swagger_ui_oauth2_redirect_url,
+        init_oauth=app.swagger_ui_init_oauth,
+        swagger_ui_parameters=app.swagger_ui_parameters,
+    )
+    html = response.body.decode("utf-8").replace(
+        "</head>",
+        """
+        <style>
+            .swagger-ui .info a[href$="/openapi.json"] {
+                display: none;
+            }
+        </style>
+        </head>
+        """,
+    )
+    return HTMLResponse(content=html)
+
+
+@app.get(app.swagger_ui_oauth2_redirect_url, include_in_schema=False)
+def swagger_ui_redirect():
+    return get_swagger_ui_oauth2_redirect_html()
 
 API_KEY = os.getenv("API_KEY", "").strip()
 API_KEY_NAME = "X-API-Key"
