@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+**/venv/
+
+# Configuracao local e segredos
+.env
+.env.*
+!.env.example
+
+# Editores e ferramentas locais
+.idea/
+.vscode/
+.agents/
+.codex/
+.metadata
+*.log
+*.swp
+.DS_Store
