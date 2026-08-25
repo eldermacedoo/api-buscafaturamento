@@ -1,0 +1,14 @@
+[Unit]
+Description=API Busca Faturamento FastAPI
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/home/apiplatano/python
+EnvironmentFile=/home/apiplatano/.env
+ExecStart=/home/apiplatano/python/venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 5000 --ssl-keyfile /home/apiplatano/ssl2026/Gerado/laboratorioplatano-unencrypted.key --ssl-certfile /home/apiplatano/ssl2026/Gerado/laboratorioplatano-fullchain.pem
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

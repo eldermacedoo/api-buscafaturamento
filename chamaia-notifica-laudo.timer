@@ -1,0 +1,11 @@
+[Unit]
+Description=Executa notificacao de laudos a cada 30 minutos
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+Persistent=true
+Unit=chamaia-notifica-laudo.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,5 @@
+As instruções de instalação do apache estão no link abaixo
+
+
+
+http://support.globalsign.com/ssl/ssl-certificates-installation/apache-http-server-ssl-certificate-installation

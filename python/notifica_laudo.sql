@@ -6,7 +6,10 @@ SELECT
     toc.FontePagadora->Descricao AS "DescricaoFontePagadora",
     tbn.Paciente->PessoaFisica AS "PessoaFisicaId",
     tbn.Paciente->PessoaFisica->CPF AS "CPF",
+    tbn.Paciente->PessoaFisica->DataNascimento as "DataNascimento",
     tbn.Paciente->PessoaFisica->Nome AS "Nome",
+    tbn.Paciente->PessoaFisica->telefoneDdd AS "DDD",
+    tbn.Paciente->PessoaFisica->telefoneNumero AS "telefoneNumero",
     TO_CHAR(tbn.DataEnvio, 'YYYY-MM-DD') AS "DataEnvio",
     TO_CHAR(tbn.HoraEnvio, 'HH24:MI:SS') AS "HoraEnvio"
 FROM dado.TblNotificacao tbn

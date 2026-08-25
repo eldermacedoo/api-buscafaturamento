@@ -1,0 +1,14 @@
+[Unit]
+Description=Disparo de notificacoes de laudos disponiveis
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/home/apiplatano/python
+EnvironmentFile=/home/apiplatano/.env
+ExecStart=/home/apiplatano/python/venv/bin/python /home/apiplatano/python/chamaia_disparoNotificaLaudo.py
+
+[Install]
+WantedBy=multi-user.target

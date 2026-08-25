@@ -13,6 +13,8 @@ venv/
 .env
 .env.*
 !.env.example
+*.key
+**/SenhaSSL.txt
 
 # Editores e ferramentas locais
 .idea/

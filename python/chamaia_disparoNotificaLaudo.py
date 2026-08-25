@@ -7,8 +7,8 @@ from urllib.request import Request, urlopen
 
 from db import get_connection
 
-
 WEBHOOK_URL = os.getenv("NOTIFICA_LAUDO_WEBHOOK_URL", "").strip()
+WEBHOOK_TOKEN = os.getenv("NOTIFICA_LAUDO_WEBHOOK_TOKEN", "").strip()
 TIMEOUT_HTTP_SEGUNDOS = int(os.getenv("NOTIFICA_LAUDO_TIMEOUT_HTTP_SEGUNDOS", "30"))
 ARQUIVO_SQL = Path(
     os.getenv(
@@ -16,6 +16,7 @@ ARQUIVO_SQL = Path(
         str(Path(__file__).with_name("notifica_laudo.sql")),
     )
 )
+
 
 
 def carregar_query():
@@ -79,7 +80,10 @@ def agrupar_por_os(registros):
                 "CodigoOs": codigo_os,
                 "PessoaFisicaId": registro["PessoaFisicaId"],
                 "CPF": registro["CPF"],
+                "DataNascimento": registro.get("DataNascimento"),
                 "Nome": registro["Nome"],
+                "DDD": registro["DDD"],
+                "telefoneNumero": registro["telefoneNumero"],
                 "DataEnvio": registro["DataEnvio"],
                 "HoraEnvio": registro["HoraEnvio"],
                 "Procedimentos": [],
@@ -118,6 +122,36 @@ def imprimir_json(payload):
     print(json.dumps(payload, ensure_ascii=False, indent=2))
 
 
+def mascarar_dados_sensiveis(valor):
+    if isinstance(valor, dict):
+        return {
+            chave: (
+                "<mascarado>"
+                if chave in {
+                    "CPF",
+                    "DataNascimento",
+                    "Nome",
+                    "DDD",
+                    "telefoneNumero",
+                    "PessoaFisicaId",
+                    "CodigoOs",
+                }
+                else mascarar_dados_sensiveis(conteudo)
+            )
+            for chave, conteudo in valor.items()
+        }
+    if isinstance(valor, list):
+        return [mascarar_dados_sensiveis(item) for item in valor]
+    return valor
+
+
+def construir_headers_webhook():
+    headers = {"Content-Type": "application/json; charset=utf-8"}
+    if WEBHOOK_TOKEN:
+        headers["X-Webhook-Token"] = WEBHOOK_TOKEN
+    return headers
+
+
 def disparar_webhook(payload):
     if not WEBHOOK_URL:
         raise RuntimeError(
@@ -128,7 +162,7 @@ def disparar_webhook(payload):
     requisicao = Request(
         WEBHOOK_URL,
         data=corpo,
-        headers={"Content-Type": "application/json; charset=utf-8"},
+        headers=construir_headers_webhook(),
         method="POST",
     )
 
@@ -144,7 +178,7 @@ def main():
         registros = consultar_laudos(query)
         payload = montar_payload(registros)
         disparar_webhook(payload)
-        imprimir_json(payload)
+        imprimir_json(mascarar_dados_sensiveis(payload))
         return 0
     except Exception as erro:
         imprimir_json({"sucesso": False, "erro": str(erro)})
